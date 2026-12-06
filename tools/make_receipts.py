@@ -1,6 +1,7 @@
 """イルカマスターコースの領収書PDFを受講生名簿(xlsx)から作成する。
 
 使い方: python3 tools/make_receipts.py 名簿.xlsx 出力フォルダ
+1枚だけ: python3 tools/make_receipts.py --single 出力.pdf 番号 宛名 金額 但し書き [発行日YYYY-MM-DD]
 """
 import sys
 from datetime import date
@@ -37,7 +38,7 @@ def load_rows(xlsx):
         yield dict(zip(header, row))
 
 
-def draw_receipt(path, no, addressee, amount):
+def draw_receipt(path, no, addressee, amount, purpose=PURPOSE, issue_date=ISSUE_DATE):
     w, h = landscape(A4)
     c = canvas.Canvas(str(path), pagesize=(w, h))
     c.setTitle(f"領収書 {addressee}")
@@ -52,7 +53,7 @@ def draw_receipt(path, no, addressee, amount):
     c.drawCentredString(w / 2, h - 45 * mm, "領　収　書")
     c.setFont(FONT, 10)
     c.drawRightString(w - 25 * mm, h - 28 * mm, f"No. {no}")
-    c.drawRightString(w - 25 * mm, h - 34 * mm, f"発行日 {ISSUE_DATE.year}年{ISSUE_DATE.month}月{ISSUE_DATE.day}日")
+    c.drawRightString(w - 25 * mm, h - 34 * mm, f"発行日 {issue_date.year}年{issue_date.month}月{issue_date.day}日")
 
     # 宛名
     c.setFont(FONT, 18)
@@ -72,15 +73,16 @@ def draw_receipt(path, no, addressee, amount):
     c.drawCentredString(w / 2, by + 7 * mm, f"¥{amount:,}－")
 
     c.setFont(FONT, 12)
-    c.drawString(bx, by - 10 * mm, f"但し　{PURPOSE}")
+    c.drawString(bx, by - 10 * mm, f"但し　{purpose}")
     c.drawString(bx, by - 17 * mm, "上記正に領収いたしました。")
 
-    # 収入印紙欄
-    c.setDash(2, 2)
-    c.rect(35 * mm, 28 * mm, 22 * mm, 26 * mm)
-    c.setDash()
-    c.setFont(FONT, 8)
-    c.drawCentredString(46 * mm, 40 * mm, "収入印紙")
+    # 収入印紙欄（5万円以上のときだけ）
+    if amount >= 50_000:
+        c.setDash(2, 2)
+        c.rect(35 * mm, 28 * mm, 22 * mm, 26 * mm)
+        c.setDash()
+        c.setFont(FONT, 8)
+        c.drawCentredString(46 * mm, 40 * mm, "収入印紙")
 
     # 発行者
     c.setFont(FONT, 13)
@@ -116,4 +118,9 @@ def main(xlsx, out_dir):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    if sys.argv[1] == "--single":
+        out, no, addressee, amount, purpose = sys.argv[2:7]
+        issued = date.fromisoformat(sys.argv[7]) if len(sys.argv) > 7 else ISSUE_DATE
+        draw_receipt(Path(out), no, addressee, int(amount), purpose, issued)
+    else:
+        main(*sys.argv[1:3])
