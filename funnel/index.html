@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>メンタルジム セルフ講座｜お申し込み</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#e8a5b0;--pink-light:#f5cfd5;--pink-pale:#fdf0f2;--pink-dark:#c4697a;--rose:#d4687e;
+    --cream:#fdf8f5;--warm-white:#fffcfa;--brown:#5c3d42;--muted:#a0747d;--text:#4a3035;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'M PLUS Rounded 1c',sans-serif;background:linear-gradient(150deg,#fde8ec 0%,#fdf0e8 45%,#f8e8f2 100%);color:var(--text);min-height:100vh;line-height:1.8}
+  .wrap{max-width:640px;margin:0 auto;padding:24px 16px 64px}
+  .card{background:var(--warm-white);border-radius:24px;padding:32px 24px;box-shadow:0 10px 40px rgba(196,105,122,.12)}
+  h1,h2{font-family:'Zen Maru Gothic',sans-serif;color:var(--brown);line-height:1.5}
+  h1{font-size:24px;margin-bottom:12px} h2{font-size:21px;margin-bottom:12px}
+  p{margin-bottom:12px}
+  .muted{color:var(--muted);font-size:14px}
+
+  /* ステップ表示 */
+  .steps{display:flex;gap:6px;margin-bottom:16px}
+  .steps span{flex:1;height:6px;border-radius:3px;background:var(--pink-light)}
+  .steps span.on{background:var(--pink-dark)}
+
+  /* 「まだ完了していません」帯：最終確認画面で決済する設計なので事実どおりの表示 */
+  .notice{background:#fff4d6;border:2px solid #f0c75e;color:#7a5a00;border-radius:14px;padding:12px 16px;font-weight:700;text-align:center;margin-bottom:20px}
+  .notice small{display:block;font-weight:500;font-size:12px;margin-top:2px}
+
+  .badge{display:inline-block;background:var(--pink-dark);color:#fff;border-radius:50px;padding:4px 14px;font-size:13px;font-weight:700;margin-bottom:12px}
+  ul.points{list-style:none;margin:16px 0}
+  ul.points li{padding:8px 0 8px 28px;position:relative;border-bottom:1px dashed var(--pink-light)}
+  ul.points li::before{content:'✓';position:absolute;left:4px;color:var(--pink-dark);font-weight:700}
+  .price{text-align:center;margin:20px 0}
+  .price .now{font-size:34px;font-weight:700;color:var(--rose)}
+  .price .tax{font-size:14px}
+
+  .btn{display:block;width:100%;border:none;border-radius:50px;padding:18px;font-size:18px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s}
+  .btn-yes{background:var(--pink-dark);color:#fff;box-shadow:0 6px 20px rgba(196,105,122,.35)}
+  .btn-yes:hover{background:var(--rose);transform:translateY(-2px)}
+  .btn-yes small{display:block;font-size:13px;font-weight:500}
+  /* 断るボタンも、はっきり見えて押しやすい大きさにする */
+  .btn-no{background:#fff;color:var(--brown);border:2px solid var(--pink-light);margin-top:12px;font-size:16px}
+  .btn-no:hover{background:var(--pink-pale)}
+
+  label{display:block;font-size:14px;font-weight:700;margin:14px 0 6px}
+  input[type=text],input[type=email]{width:100%;padding:14px;border:2px solid var(--pink-light);border-radius:12px;font-size:16px;font-family:inherit}
+  input:focus{outline:none;border-color:var(--pink-dark)}
+
+  /* 最終確認画面 */
+  table.order{width:100%;border-collapse:collapse;margin:16px 0}
+  table.order td{padding:12px 6px;border-bottom:1px solid var(--pink-light);vertical-align:top}
+  table.order td.amt{text-align:right;white-space:nowrap;font-weight:700}
+  table.order tr.total td{border-bottom:none;font-size:20px;color:var(--rose)}
+  .rm{background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:12px;font-family:inherit}
+  dl.terms{background:var(--cream);border-radius:14px;padding:16px;font-size:13px;margin:16px 0}
+  dl.terms dt{font-weight:700;color:var(--brown);margin-top:8px}
+  dl.terms dt:first-child{margin-top:0}
+  .check{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:16px 0}
+  .check input{margin-top:6px;width:18px;height:18px}
+  .btn-yes:disabled{background:#ccc;box-shadow:none;cursor:not-allowed;transform:none}
+  .demo{font-size:12px;text-align:center;color:var(--muted);margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* =========================================================
+   商品設定：ここを書き換えれば中身・価格・段数が変わります
+   upsells の数＝追加オファーの回数（今は4回）
+   ========================================================= */
+const FRONT = {
+  id: 'front',
+  name: '「自分の中に安心を育てる」7日間セルフワーク動画講座',
+  price: 2900,
+  catch: '心がざわつく毎日に、7日間で「安心の土台」を',
+  points: ['1日15分の動画レッスン×7本','心理学ベースのセルフワーク','スマホでいつでも何度でも視聴OK'],
+  delivery: 'ご購入完了後、ご登録メールアドレスに視聴URLをお送りします',
+};
+const UPSELLS = [
+  { id:'oto1', name:'ワークシート＆音声ガイド集', price:2900,
+    head:'講座の効果を2倍にする「書き込み式ワークシート」も追加しませんか？',
+    points:['7日分の書き込み式ワークシート（PDF）','寝る前に聴ける音声ガイド×7本','講座とセットで使うと定着しやすい設計'] },
+  { id:'oto2', name:'感情ノート 30日チャレンジ', price:2900,
+    head:'7日間で終わらせない。30日かけて「習慣」にするプログラム',
+    points:['毎朝届く30日分のミニワーク','感情を言葉にするテンプレート','チャレンジ達成シート'] },
+  { id:'oto3', name:'グループ講座Q&Aアーカイブ', price:2900,
+    head:'受講生のリアルな悩みと回答をまとめて見られます',
+    points:['過去のQ&A動画アーカイブ','テーマ別に整理された目次','よくあるつまずきと乗り越え方'] },
+  { id:'oto4', name:'個別フィードバック（1回）', price:2900,
+    head:'最後に、あなた専用のフィードバックを受け取りませんか？',
+    points:['ワークシートを提出すると個別コメントを返信','気になっていることを1つ相談OK','個人版メンタルジムを検討中の方にも'] },
+];
+const SELLER = {
+  name: '（販売事業者名を記入）',
+  refund: 'デジタルコンテンツの性質上、視聴URL送付後の返品・返金はお受けしておりません。（実際の条件に合わせて記入）',
+  payment: 'クレジットカード（ご注文確定時に決済されます）',
+};
+/* ========================================================= */
+
+const state = { step: 0, name: '', email: '', cart: [] }; // step: 0=front, 1..N=upsell, N+1=confirm, N+2=done
+const yen = n => '¥' + n.toLocaleString('ja-JP');
+const app = document.getElementById('app');
+const N = UPSELLS.length;
+
+function steps(){
+  let s = '<div class="steps">';
+  for (let i=0;i<N+2;i++) s += `<span class="${i<=state.step?'on':''}"></span>`;
+  return s + '</div>';
+}
+function notice(){
+  return `<div class="notice">⚠ まだ購入は完了していません
+    <small>ご注文は最後の「ご注文内容の確認」画面で確定し、決済されます（ここまでの料金はまだ発生していません）</small></div>`;
+}
+function list(points){ return '<ul class="points">' + points.map(p=>`<li>${p}</li>`).join('') + '</ul>'; }
+function go(step){ state.step = step; render(); window.scrollTo(0,0); }
+function esc(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function renderFront(){
+  app.innerHTML = steps() + `<div class="card">
+    <span class="badge">お申し込み</span>
+    <h1>${FRONT.catch}</h1>
+    <p class="muted">${FRONT.name}</p>
+    ${list(FRONT.points)}
+    <div class="price"><span class="now">${yen(FRONT.price)}</span><span class="tax">（税込）</span></div>
+    <form id="f">
+      <label>お名前</label><input type="text" id="nm" required value="${esc(state.name)}">
+      <label>メールアドレス</label><input type="email" id="em" required value="${esc(state.email)}">
+      <p class="muted" style="margin-top:12px">次へ進んでも、まだ決済は行われません。最後の確認画面でご注文内容をご確認いただけます。</p>
+      <button class="btn btn-yes" type="submit">次へ進む</button>
+    </form></div>`;
+  document.getElementById('f').onsubmit = e => {
+    e.preventDefault();
+    state.name = document.getElementById('nm').value.trim();
+    state.email = document.getElementById('em').value.trim();
+    if (!state.cart.find(i=>i.id==='front')) state.cart.unshift(FRONT);
+    go(1);
+  };
+}
+
+function renderUpsell(i){
+  const u = UPSELLS[i];
+  const subtotal = state.cart.reduce((a,b)=>a+b.price,0);
+  app.innerHTML = steps() + notice() + `<div class="card">
+    <span class="badge">追加オファー ${i+1} / ${N}</span>
+    <h2>${u.head}</h2>
+    <p><strong>${u.name}</strong></p>
+    ${list(u.points)}
+    <div class="price"><span class="now">＋${yen(u.price)}</span><span class="tax">（税込）</span></div>
+    <button class="btn btn-yes" id="yes">はい、追加します<small>＋${yen(u.price)}</small></button>
+    <button class="btn btn-no" id="no">いいえ、追加しません</button>
+    <p class="muted" style="text-align:center;margin-top:16px">現在のご注文合計（未確定）：${yen(subtotal)}</p>
+  </div>`;
+  document.getElementById('yes').onclick = () => { if(!state.cart.find(c=>c.id===u.id)) state.cart.push(u); go(i+2); };
+  document.getElementById('no').onclick  = () => { state.cart = state.cart.filter(c=>c.id!==u.id); go(i+2); };
+}
+
+/* 最終確認画面（特定商取引法 第12条の6 の表示事項を一画面に） */
+function renderConfirm(){
+  const total = state.cart.reduce((a,b)=>a+b.price,0);
+  const rows = state.cart.map(c=>`<tr><td>${c.name}${c.id!=='front'?` <button class="rm" data-id="${c.id}">削除</button>`:''}</td><td class="amt">${yen(c.price)}</td></tr>`).join('');
+  app.innerHTML = steps() + notice() + `<div class="card">
+    <h2>ご注文内容の確認</h2>
+    <p class="muted">${esc(state.name)} 様（${esc(state.email)}）</p>
+    <table class="order">${rows}
+      <tr class="total"><td>お支払い合計（税込）</td><td class="amt">${yen(total)}</td></tr></table>
+    <dl class="terms">
+      <dt>お支払い方法・時期</dt><dd>${SELLER.payment}</dd>
+      <dt>商品の引渡時期</dt><dd>${FRONT.delivery}</dd>
+      <dt>数量</dt><dd>各1点（デジタルコンテンツ）</dd>
+      <dt>キャンセル・返品について</dt><dd>${SELLER.refund}</dd>
+      <dt>定期購入</dt><dd>本注文は1回限りのお支払いです。自動で継続課金されることはありません。</dd>
+      <dt>販売事業者</dt><dd>${SELLER.name}（特定商取引法に基づく表記は別ページに掲載）</dd>
+    </dl>
+    <label class="check"><input type="checkbox" id="agree"> 上記の内容・利用規約を確認し、同意します</label>
+    <button class="btn btn-yes" id="buy" disabled>${yen(total)} で注文を確定する</button>
+    <button class="btn btn-no" id="back">前の画面に戻る</button>
+  </div>`;
+  app.querySelectorAll('.rm').forEach(b => b.onclick = () => { state.cart = state.cart.filter(c=>c.id!==b.dataset.id); render(); });
+  const agree = document.getElementById('agree'), buy = document.getElementById('buy');
+  agree.onchange = () => buy.disabled = !agree.checked;
+  buy.onclick = () => {
+    // ★本番ではここで決済APIを呼ぶ（README参照）。デモでは完了画面へ進むだけ。
+    go(N+2);
+  };
+  document.getElementById('back').onclick = () => go(N);
+}
+
+function renderDone(){
+  const total = state.cart.reduce((a,b)=>a+b.price,0);
+  app.innerHTML = steps() + `<div class="card" style="text-align:center">
+    <h1>🌸 ご購入が完了しました</h1>
+    <p>${esc(state.name)} 様、ありがとうございます。</p>
+    <p>お支払い金額：<strong>${yen(total)}</strong></p>
+    <ul class="points" style="text-align:left">${state.cart.map(c=>`<li>${c.name}</li>`).join('')}</ul>
+    <p class="muted">${esc(state.email)} 宛に視聴URLをお送りしました。届かない場合は迷惑メールフォルダをご確認ください。</p>
+  </div>`;
+}
+
+function render(){
+  if (state.step === 0) renderFront();
+  else if (state.step <= N) renderUpsell(state.step-1);
+  else if (state.step === N+1) renderConfirm();
+  else renderDone();
+}
+render();
+</script>
+<p class="demo">※デモ版：実際の決済は行われません</p>
+</body>
+</html>
